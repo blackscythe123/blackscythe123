@@ -1,0 +1,22 @@
+name: Lint domain
+
+# Decision (2026-12-16): the old domain was retired and replaced by simiyon.dev.
+# Fail the build if it ever comes back into this repository.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  no-old-domain:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reject the retired domain
+        run: |
+          OLD='simiyonvinscentsamuel''.tech'
+          if grep -rIn --exclude-dir=.git --exclude-dir=dist "$OLD" .; then
+            echo "::error::Retired domain found. Use simiyon.dev instead."
+            exit 1
+          fi
+          echo "No retired-domain references."
